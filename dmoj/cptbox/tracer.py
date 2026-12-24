@@ -232,7 +232,7 @@ class TracedPopen(Process):
             elif self.returncode == PTBOX_SPAWN_FAIL_DUP2:
                 raise RuntimeError('failed to dup child stdio')
             elif self.returncode >= 0:
-                raise RuntimeError('process failed to initialize with unknown exit code: %d' % self.returncode)
+                raise RuntimeError(f'process failed to initialize with unknown exit code: {self.returncode:d}')
         return self.returncode
 
     def poll(self) -> Optional[int]:

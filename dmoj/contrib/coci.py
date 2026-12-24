@@ -39,7 +39,7 @@ class ContribModule(TestlibContribModule):
         if proc.returncode == cls.PARTIAL:
             match = cls.repartial.search(stderr)
             if not match:
-                raise InternalError('Invalid stderr for fraction of points: %r' % stderr)
+                raise InternalError(f'Invalid stderr for fraction of points: {stderr!r}')
             percentage = int(match.group(2)) / int(match.group(3))
             if not 0.0 <= percentage <= 1.0:
                 raise InternalError(f'Invalid fraction: {utf8text(match.group(1))}')

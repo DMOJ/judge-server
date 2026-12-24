@@ -64,10 +64,10 @@ class Interactor:
         try:
             ret = int(token)
         except ValueError:
-            raise WrongAnswer('expected int, got "%s"' % (self._abbreviate(token)))
+            raise WrongAnswer(f'expected int, got "{self._abbreviate(token)}"')
 
         if not lo <= ret <= hi:
-            raise WrongAnswer('expected int in range [%.0f, %.0f], got %d' % (lo, hi, ret))
+            raise WrongAnswer(f'expected int in range [{lo:.0f}, {hi:.0f}], got {ret:d}')
 
         return ret
 
@@ -80,10 +80,10 @@ class Interactor:
         try:
             ret = float(token)
         except ValueError:
-            raise WrongAnswer('expected float, got "%s"' % (self._abbreviate(token)))
+            raise WrongAnswer(f'expected float, got "{self._abbreviate(token)}"')
 
         if not lo <= ret <= hi:
-            raise WrongAnswer('expected float in range [%.2f %.2f], got %.2f' % (lo, hi, ret))
+            raise WrongAnswer(f'expected float in range [{lo:.2f} {hi:.2f}], got {ret:.2f}')
 
         return ret
 

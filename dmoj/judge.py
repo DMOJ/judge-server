@@ -133,8 +133,8 @@ class Judge:
 
         report(
             ansi_style(
-                'Start grading #ansi[%s](yellow)/#ansi[%s](green|bold) in %s...'
-                % (submission.problem_id, submission.id, submission.language)
+                f'Start grading #ansi[{submission.problem_id}](yellow)/'
+                f'#ansi[{submission.id}](green|bold) in {submission.language}...'
             )
         )
 
@@ -174,16 +174,14 @@ class Judge:
                 try:
                     handler_func = ipc_handler_dispatch[ipc_type]
                 except KeyError:
-                    raise RuntimeError(
-                        'judge got unexpected IPC message from worker: %s' % ((ipc_type, data),)
-                    ) from None
+                    raise RuntimeError(f'judge got unexpected IPC message from worker: {(ipc_type, data)}') from None
 
                 handler_func(report, *data)
 
             report(
                 ansi_style(
-                    'Done grading #ansi[%s](yellow)/#ansi[%s](green|bold).\n'
-                    % (self.current_submission.problem_id, self.current_submission.id)
+                    f'Done grading #ansi[{self.current_submission.problem_id}](yellow)/'
+                    f'#ansi[{self.current_submission.id}](green|bold).\n'
                 )
             )
         except Exception:  # noqa: E722, we want to catch everything
@@ -217,29 +215,25 @@ class Judge:
         codes = result.readable_codes()
 
         is_sc = result.result_flag & Result.SC
-        colored_codes = ['#ansi[%s](%s|bold)' % ('--' if x == 'SC' else x, Result.COLORS_BYID[x]) for x in codes]
-        colored_aux_codes = '{%s}' % ', '.join(colored_codes[1:]) if len(codes) > 1 else ''
-        colored_feedback = '(#ansi[%s](|underline)) ' % utf8text(result.feedback) if result.feedback else ''
+        colored_codes = [f"#ansi[{'--' if x == 'SC' else x}]({Result.COLORS_BYID[x]}|bold)" for x in codes]
+        colored_aux_codes = f"{{{', '.join(colored_codes[1:])}}}" if len(codes) > 1 else ''
+        colored_feedback = f'(#ansi[{utf8text(result.feedback)}](|underline)) ' if result.feedback else ''
         if is_sc:
             case_info = ''
         else:
-            case_info = '[%.3fs (%.3fs wall) | %dkb | %d switches (%d involuntary)] %s%s' % (
-                result.execution_time,
-                result.wall_clock_time,
-                result.max_memory,
-                sum(result.context_switches),
-                result.context_switches[1],
-                colored_feedback,
-                colored_aux_codes,
+            case_info = (
+                f'[{result.execution_time:.3f}s ({result.wall_clock_time:.3f}s wall) | '
+                f'{result.max_memory}kb | {sum(result.context_switches)} switches '
+                f'({result.context_switches[1]} involuntary)] {colored_feedback}{colored_aux_codes}'
             )
         case_padding = '  ' if batch_number is not None else ''
-        report(ansi_style('%sTest case %2d %-3s %s' % (case_padding, case_number, colored_codes[0], case_info)))
+        report(ansi_style(f'{case_padding}Test case {case_number:2d} {colored_codes[0]:3} {case_info}'))
         self.packet_manager.test_case_status_packet(case_number, result)
         self.case_verdicts[codes[0]] += 1
 
     def _ipc_batch_begin(self, report, batch_number: int) -> None:
         self.packet_manager.batch_begin_packet()
-        report(ansi_style('#ansi[Batch #%d](yellow|bold)' % batch_number))
+        report(ansi_style(f'#ansi[Batch #{batch_number:d}](yellow|bold)'))
 
     def _ipc_batch_end(self, _report, _batch_number: int) -> None:
         self.packet_manager.batch_end_packet()
@@ -324,7 +318,7 @@ class JudgeWorker:
         self.mp_contex = multiprocessing.get_context('fork')
         self.worker_process_conn, child_conn = self.mp_contex.Pipe()
         self.worker_process = self.mp_contex.Process(
-            name='DMOJ Judge Handler for %s/%d' % (self.submission.problem_id, self.submission.id),
+            name=f'DMOJ Judge Handler for {self.submission.problem_id}/{self.submission.id:d}',
             target=self._worker_process_main,
             args=(child_conn, self.worker_process_conn),
         )
@@ -336,7 +330,7 @@ class JudgeWorker:
         while True:
             try:
                 if not self.worker_process_conn.poll(timeout=recv_timeout):
-                    raise TimeoutError('worker did not send a message in %d seconds' % recv_timeout)
+                    raise TimeoutError(f'worker did not send a message in {recv_timeout:d} seconds')
 
                 ipc_type, data = self.worker_process_conn.recv()
             except TimeoutError:
@@ -345,7 +339,7 @@ class JudgeWorker:
                 raise
             except EOFError:
                 if self._sent_sigkill_to_worker_process:
-                    raise TimeoutError('worker did not exit in %d seconds, so it was killed' % IPC_TIMEOUT)
+                    raise TimeoutError(f'worker did not exit in {IPC_TIMEOUT:d} seconds, so it was killed')
                 raise
             except Exception:
                 logger.error('Failed to read IPC message from worker!')
@@ -407,7 +401,7 @@ class JudgeWorker:
                 elif ipc_type == IPC.REQUEST_ABORT:
                     self._do_abort()
                 else:
-                    raise RuntimeError('worker got unexpected IPC message from judge: %s' % ((ipc_type, data),))
+                    raise RuntimeError(f'worker got unexpected IPC message from judge: {(ipc_type, data)}')
 
         def _report_unhandled_exception() -> None:
             # We can't pickle the whole traceback object, so just send the formatted exception.
@@ -598,8 +592,8 @@ def sanity_check():
 def make_host_port(judgeenv):
     host = judgeenv.server_host
     if ':' in host:
-        host = '[%s]' % (host,)
-    return '%s:%s%s' % (host, judgeenv.server_port, 's' if judgeenv.secure else '')
+        host = f'[{host}]'
+    return f"{host}:{judgeenv.server_port}{'s' if judgeenv.secure else ''}"
 
 
 def main():  # pragma: no cover
@@ -619,7 +613,7 @@ def main():  # pragma: no cover
     print('Running live judge...')
 
     for warning in judgeenv.startup_warnings:
-        print_ansi('#ansi[Warning: %s](yellow)' % warning)
+        print_ansi(f'#ansi[Warning: {warning}](yellow)')
     del judgeenv.startup_warnings
 
     logfile = judgeenv.log_file
@@ -635,7 +629,7 @@ def main():  # pragma: no cover
         format='%(levelname)s %(asctime)s %(process)d %(module)s %(message)s',
     )
 
-    setproctitle('DMOJ Judge %s on %s' % (env['id'], make_host_port(judgeenv)))
+    setproctitle(f"DMOJ Judge {env['id']} on {make_host_port(judgeenv)}")
 
     judge = ClassicJudge(
         judgeenv.server_host,

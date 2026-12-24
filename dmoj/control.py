@@ -35,7 +35,7 @@ class JudgeControlRequestHandler(BaseHTTPRequestHandler):
         lines = [
             '# HELP dmoj_judge_up signals whether this instance of the judge is up and running',
             '# TYPE dmoj_judge_up gauge',
-            f'dmoj_judge_up {int(self.judge.packet_manager.online) if self.judge is not None else 0}',
+            f'dmoj_judge_up {self.judge.packet_manager.online:d}' if self.judge is not None else 'dmoj_judge_up 0',
             '',
             '# HELP dmoj_judge_problems the number of problems this judge has access to',
             '# TYPE dmoj_judge_problems gauge',
@@ -43,7 +43,7 @@ class JudgeControlRequestHandler(BaseHTTPRequestHandler):
             '',
             '# HELP dmoj_judge_grading whether this judge is currently grading a submission',
             '# TYPE dmoj_judge_grading gauge',
-            f'dmoj_judge_grading {int(self.judge.grading) if self.judge is not None else 0}',
+            f'dmoj_judge_grading {self.judge.grading:d}' if self.judge is not None else 'dmoj_judge_grading 0',
             '',
             '# HELP dmoj_judge_submission_graded the number of submissions this judge has graded',
             '# TYPE dmoj_judge_submission_graded counter',

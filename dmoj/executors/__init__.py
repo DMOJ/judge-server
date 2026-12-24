@@ -26,7 +26,7 @@ def by_ext(ext: str) -> Any:
         if executor.Executor.ext == ext:
             return executor
 
-    raise KeyError('no executor for extension "%s"' % ext)
+    raise KeyError(f'no executor for extension "{ext}"')
 
 
 def from_filename(filename: str) -> Any:

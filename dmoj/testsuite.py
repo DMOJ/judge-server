@@ -68,36 +68,34 @@ class TestManager:
         if position in self.codes_cases:
             if code not in self.codes_cases[position]:
                 self.fail(
-                    'Unexpected code for case %d: %s, expecting %s'
-                    % (position, code, ', '.join(self.codes_cases[position]))
+                    f'Unexpected code for case {position:d}: {code}, expecting '
+                    f'{", ".join(self.codes_cases[position])}'
                 )
         elif code not in self.codes_all:
-            self.fail('Unexpected global code: %s, expecting %s' % (code, ', '.join(self.codes_all)))
+            self.fail(f"Unexpected global code: {code}, expecting {', '.join(self.codes_all)}")
 
         if position in self.score_cases:
             if result.points not in self.score_cases[position]:
                 self.fail(
-                    'Unexpected score for case %d: %s, expecting %s'
-                    % (position, result.points, ', '.join(self.score_cases[position]))
+                    f'Unexpected score for case {position:d}: {result.points}, expecting '
+                    f'{", ".join(self.score_cases[position])}'
                 )
         elif self.score_all is not None and result.points not in self.score_all:
-            self.fail(
-                'Unexpected global score: %s, expecting %s' % (result.points, ', '.join(map(str, self.score_all)))
-            )
+            self.fail(f"Unexpected global score: {result.points}, expecting {', '.join(map(str, self.score_all))}")
 
         feedback = self.feedback_all
         if position in self.feedback_cases:
             feedback = self.feedback_cases[position]
         if feedback is not None and result.feedback not in feedback:
-            self.fail('Unexpected feedback: "%s", expected: "%s"' % (result.feedback, '", "'.join(feedback)))
+            self.fail(f'Unexpected feedback: "{result.feedback}", expected: "{", ".join(feedback)}"')
 
         extended_feedback = self.extended_feedback_all
         if position in self.extended_feedback_cases:
             extended_feedback = self.extended_feedback_cases[position]
         if extended_feedback is not None and result.extended_feedback not in extended_feedback:
             self.fail(
-                'Unexpected extended feedback: "%s", expected: "%s"'
-                % (result.extended_feedback, '", "'.join(extended_feedback))
+                f'Unexpected extended feedback: "{result.extended_feedback}", '
+                f'expected: "{", ".join(extended_feedback)}"'
             )
 
     def compile_error_packet(self, log):
@@ -160,7 +158,7 @@ class Tester:
         print(message)
 
     def error_output(self, message):
-        print_ansi('#ansi[%s](red)' % message)
+        print_ansi(f'#ansi[{message}](red)')
 
     def test_all(self):
         total_fails = 0
@@ -174,18 +172,19 @@ class Tester:
                 fails = self.test_problem(problem, test_dir)
                 if fails:
                     self.output(
-                        ansi_style('Problem #ansi[%s](cyan|bold) #ansi[failed %d case(s)](red|bold).')
-                        % (problem, fails)
+                        ansi_style(
+                            f'Problem #ansi[{problem}](cyan|bold) ' f'#ansi[failed {fails:d} case(s)](red|bold).'
+                        )
                     )
                 else:
-                    self.output(ansi_style('Problem #ansi[%s](cyan|bold) passed with flying colours.') % problem)
+                    self.output(ansi_style(f'Problem #ansi[{problem}](cyan|bold) passed with flying colours.'))
                 self.output()
                 total_fails += fails
 
         return total_fails
 
     def test_problem(self, problem, test_dir):
-        self.output(ansi_style('Testing problem #ansi[%s](cyan|bold)...') % problem)
+        self.output(ansi_style(f'Testing problem #ansi[{problem}](cyan|bold)...'))
         fails = 0
 
         dirs = [case for case in os.listdir(test_dir) if self.case_regex is None or self.case_regex.match(case)]
@@ -194,8 +193,7 @@ class Tester:
             case_dir = os.path.join(test_dir, case)
             if os.path.isdir(case_dir):
                 self.output(
-                    ansi_style('\tRunning test case #ansi[%s](yellow|bold) for #ansi[%s](cyan|bold)...')
-                    % (case, problem)
+                    ansi_style(f'\tRunning test case #ansi[{case}](yellow|bold) ' f'for #ansi[{problem}](cyan|bold)...')
                 )
                 try:
                     case_fails = self.run_test_case(problem, case, case_dir)
@@ -205,8 +203,7 @@ class Tester:
                     self.output(traceback.format_exc())
                 else:
                     self.output(
-                        ansi_style('\tResult of case #ansi[%s](yellow|bold) for #ansi[%s](cyan|bold): ')
-                        % (case, problem)
+                        ansi_style(f'\tResult of case #ansi[{case}](yellow|bold) ' f'for #ansi[{problem}](cyan|bold): ')
                         + ansi_style(['#ansi[Failed](red|bold)', '#ansi[Success](green|bold)'][not case_fails])
                     )
                     fails += case_fails
@@ -348,7 +345,7 @@ def main():
     print()
     print('Test complete.')
     if fails:
-        print_ansi('#ansi[A total of %d case(s) failed](red|bold).' % fails)
+        print_ansi(f'#ansi[A total of {fails:d} case(s) failed](red|bold).')
     else:
         print_ansi('#ansi[All cases passed.](green|bold)')
     raise SystemExit(int(fails != 0))

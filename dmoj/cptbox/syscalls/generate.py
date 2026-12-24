@@ -31,7 +31,7 @@ with open('linux-x86.tbl', 'w') as x86:
         if name == 'fstatat64':
             name = 'fstatat'
         names.add(name)
-        print('%d\t%s' % (int(syscall[0]), name), file=x86)
+        print(f'{syscall[0]:d}\t{name}', file=x86)
 
 data = load_lines(LINUX_SYSCALLS_64)
 with open('linux-x64.tbl', 'w') as x64, open('linux-x32.tbl', 'w') as x32:
@@ -46,9 +46,9 @@ with open('linux-x64.tbl', 'w') as x64, open('linux-x32.tbl', 'w') as x32:
             name = 'fstatat'
         names.add(name)
         if arch in ('common', '64'):
-            print('%d\t%s' % (id, name), file=x64)
+            print(f'{id:d}\t{name}', file=x64)
         if arch in ('common', 'x32'):
-            print('%d\t%s' % (id, name), file=x32)
+            print(f'{id:d}\t{name}', file=x32)
 
 rewas = re.compile(r'# (\d+) was (sys_[a-z0-9_]+)')
 data = load_lines(LINUX_SYSCALLS_ARM)
@@ -71,7 +71,8 @@ with open('linux-arm.tbl', 'w') as arm:
         if name == 'fstatat64':
             name = 'fstatat'
         names.add(name)
-        print('%d\t%s' % (int(id_str), name), file=arm)
+        arm_id = int(id_str)
+        print(f'{arm_id:d}\t{name}', file=arm)
 
 renr = re.compile(r'#define\s+__NR(?:3264)?_([a-z0-9_]+)\s+(\d+)')
 data = load_lines(LINUX_SYSCALLS_GENERIC)
@@ -93,8 +94,8 @@ with open('linux-generic.tbl', 'w') as generic64, open('linux-generic32.tbl', 'w
                 continue
             names.add(name)
             if not only_32:
-                print('%d\t%s' % (id, name), file=generic64)
-            print('%d\t%s' % (id, name), file=generic32)
+                print(f'{id:d}\t{name}', file=generic64)
+            print(f'{id:d}\t{name}', file=generic32)
 
 renumber = re.compile(r'^(\d+)\s+AUE_\S+\s+\S+(?:\t(\w+)$)?')
 rename = re.compile(r'\t\t\w+ \*?(.*)\(')
@@ -107,7 +108,7 @@ def freebsd_syscall(name):
         raise RuntimeError('FreeBSD line missed?')
     name = name.lstrip('_')
     names.add(name)
-    print(f'{number}\t{name}', file=output)
+    print(f'{number:d}\t{name}', file=output)
     number = -1
 
 
@@ -141,4 +142,4 @@ SYSCALL_COUNT: int
         file=interface,
     )
     for name in sorted(names):
-        print('sys_%s: int' % (name,), file=interface)
+        print(f'sys_{name}: int', file=interface)

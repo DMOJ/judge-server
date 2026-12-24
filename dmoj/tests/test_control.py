@@ -23,7 +23,7 @@ class ControlServerTest(unittest.TestCase):
         cls.server_thread = threading.Thread(target=cls.server.serve_forever)
         cls.server_thread.start()
 
-        cls.connect = 'http://%s:%s/' % cls.server.server_address
+        cls.connect = f'http://{cls.server.server_name}:{cls.server.server_port}/'
 
     def setUp(self):
         self.update_mock = self.judge.update_problems = mock.Mock()

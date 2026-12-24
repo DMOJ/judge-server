@@ -20,7 +20,8 @@ def ci_test(executors_to_test, overrides, allow_fail=frozenset()):
     for name in executors_to_test:
         executor = import_module('dmoj.executors.' + name)
 
-        print_ansi('%-34s%s' % ('Testing #ansi[%s](|underline):' % name, ''), end=' ')
+        label = f'Testing #ansi[{name}](|underline):'
+        print_ansi(f'{label:<34}', end=' ')
 
         if not hasattr(executor, 'Executor'):
             failed = True
@@ -51,16 +52,16 @@ def ci_test(executors_to_test, overrides, allow_fail=frozenset()):
                 failed = True
                 failed_executors.append(name)
         else:
-            print_ansi(
-                ['#ansi[%s](red|bold)', '#ansi[%s](green|bold)'][success] % (feedback or ['Failed', 'Success'][success])
-            )
+            feedback = feedback or ('Failed', 'Success')[success]
+            color = 'green' if success else 'red'
+            print_ansi(f'#ansi[{feedback}]({color}|bold)')
 
             if success:
                 result.update(config)
                 executor.Executor.runtime_dict = config
                 executors[name] = executor
                 for runtime, ver in executor.Executor.get_runtime_versions():
-                    print_ansi('  #ansi[%s](cyan): %s' % (runtime, '.'.join(map(str, ver))) if ver else 'unknown')
+                    print_ansi(f"  #ansi[{runtime}](cyan): {'.'.join(map(str, ver))}" if ver else 'unknown')
             else:
                 if feedback == 'Could not find JVM':
                     continue
@@ -99,7 +100,7 @@ def ci_test(executors_to_test, overrides, allow_fail=frozenset()):
     print()
     print('Test complete.')
     if fails:
-        print_ansi('#ansi[A total of %d case(s) failed](red|bold).' % fails)
+        print_ansi(f'#ansi[A total of {fails:d} case(s) failed](red|bold).')
     else:
         print_ansi('#ansi[All cases passed.](green|bold)')
     failed |= fails != 0

@@ -2,6 +2,7 @@ from typing import List, Type
 
 from dmoj.commands.base_command import Command, commands, register_command
 from dmoj.commands.diff import DifferenceCommand
+from dmoj.commands.dump import DumpCommand
 from dmoj.commands.help import HelpCommand
 from dmoj.commands.locate import LocateCommand
 from dmoj.commands.problems import ListProblemsCommand
@@ -27,4 +28,5 @@ all_commands: List[Type[Command]] = [
     HelpCommand,
     QuitCommand,
     ValidateCommand,
+    DumpCommand,
 ]

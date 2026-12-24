@@ -153,7 +153,7 @@ class Problem:
                 )
             else:
                 if len(group_cases) > 1:
-                    raise InvalidInitException('problem has conflicting test cases: %s' % group_cases)
+                    raise InvalidInitException(f'problem has conflicting test cases: {group_cases}')
                 test_case = next(iter(group_cases.values()))
                 test_cases.append(
                     {'in': test_case.input_file, 'out': test_case.output_file, 'points': next(case_points)}
@@ -213,11 +213,11 @@ class Problem:
         if self.config.archive:
             archive_path = os.path.join(self.root_dir, self.config.archive)
             if not os.path.exists(archive_path):
-                raise InvalidInitException('archive file "%s" does not exist' % archive_path)
+                raise InvalidInitException(f'archive file "{archive_path}" does not exist')
             try:
                 archive = zipfile.ZipFile(archive_path, 'r')
             except zipfile.BadZipfile:
-                raise InvalidInitException('bad archive: "%s"' % archive_path)
+                raise InvalidInitException(f'bad archive: "{archive_path}"')
             return archive
         return None
 
@@ -273,7 +273,7 @@ class ProblemDataManager(dict):
             if self.archive:
                 zipinfo = self.archive.getinfo(key)
                 return self.archive.open(zipinfo)
-            raise KeyError('file "%s" could not be found in "%s"' % (key, self.problem_root_dir))
+            raise KeyError(f'file "{key}" could not be found in "{self.problem_root_dir}"')
 
     def as_fd(self, key: str, normalize: bool = False) -> MmapableIO:
         memory = MemoryIO()
@@ -515,7 +515,7 @@ class TestCase(BaseTestCase):
                 try:
                     checker = self.problem.load_checker(name)
                 except IOError:
-                    raise InvalidInitException('checker module path does not exist: %s' % name)
+                    raise InvalidInitException(f'checker module path does not exist: {name}')
             else:
                 checker = getattr(checkers, name)
         except AttributeError as e:

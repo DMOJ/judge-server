@@ -90,7 +90,7 @@ class ProblemTest(unittest.TestCase):
 
     @unittest.skipIf(os.devnull != '/dev/null', 'os.path.exists("nul") is False on Windows')
     def test_bad_archive(self):
-        self.problem_data = {'init.yml': 'archive: %s' % (os.devnull,)}
+        self.problem_data = {'init.yml': f'archive: {os.devnull}'}
         with mock.patch('dmoj.problem.get_problem_root') as gpr:
             gpr.return_value = '/'
             with self.assertRaisesRegex(InvalidInitException, 'bad archive:'):

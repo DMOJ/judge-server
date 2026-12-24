@@ -273,7 +273,7 @@ def get_problem_roots(warnings: bool = False) -> List[str]:
         cleaned_dirs = []
         for dir in dirs:
             if not os.path.isdir(dir):
-                startup_warnings.append('cannot access problem directory %s (does it exist?)' % dir)
+                startup_warnings.append(f'cannot access problem directory {dir} (does it exist?)')
                 continue
             cleaned_dirs.append(dir)
     else:

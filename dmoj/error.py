@@ -16,7 +16,7 @@ class InternalError(Exception):
 
 class OutputLimitExceeded(Exception):
     def __init__(self, stream, limit):
-        super().__init__('exceeded %d-byte limit on %s stream' % (limit, stream))
+        super().__init__(f'exceeded {limit:d}-byte limit on {stream} stream')
 
 
 class InvalidCommandException(Exception):

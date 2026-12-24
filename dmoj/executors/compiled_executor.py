@@ -98,7 +98,11 @@ class CompiledExecutor(BaseExecutor, metaclass=_CompiledExecutorMeta):
             super().cleanup()
 
     def create_files(self, problem_id: str, source_code: bytes, *args, **kwargs) -> None:
-        self._code = self._file(self.source_filename_format.format(problem_id=problem_id, ext=self.ext))
+        self._code = self._file(
+            f'{problem_id}.{self.ext}'
+            if self.source_filename_format == '{problem_id}.{ext}'
+            else self.source_filename_format.format(problem_id=problem_id, ext=self.ext)
+        )
         with open(self._code, 'wb') as fo:
             fo.write(utf8bytes(source_code))
 
@@ -200,11 +204,11 @@ class CompiledExecutor(BaseExecutor, metaclass=_CompiledExecutorMeta):
         try:
             output = safe_communicate(process, None, outlimit=limit, errlimit=limit)[self.compile_output_index]
         except OutputLimitExceeded:
-            output = b'compiler output too long (> %d kiB)' % (limit // 1024)
+            output = f'compiler output too long (> {limit // 1024} kiB)'.encode()
 
         if self.is_failed_compile(process):
             if process.is_tle:
-                output = b'compiler timed out (> %d seconds)' % self.compiler_time_limit
+                output = f'compiler timed out (> {self.compiler_time_limit} seconds)'.encode()
             if process.protection_fault:
                 print_protection_fault(process.protection_fault)
             self.handle_compile_error(output)

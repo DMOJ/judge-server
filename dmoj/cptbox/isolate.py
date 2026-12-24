@@ -51,8 +51,8 @@ class IsolateTracer(dict):
             self._getcwd_pid = lambda pid: utf8text(bsd_get_proc_cwd(pid))
             self._getfd_pid = lambda pid, fd: utf8text(bsd_get_proc_fdno(pid, fd))
         else:
-            self._getcwd_pid = lambda pid: os.readlink('/proc/%d/cwd' % pid)
-            self._getfd_pid = lambda pid, fd: os.readlink('/proc/%d/fd/%d' % (pid, fd))
+            self._getcwd_pid = lambda pid: os.readlink(f'/proc/{pid:d}/cwd')
+            self._getfd_pid = lambda pid, fd: os.readlink(f'/proc/{pid:d}/fd/{fd:d}')
 
         self.update(
             {
@@ -223,7 +223,7 @@ class IsolateTracer(dict):
 
     def _dirfd_getter_from_reg(self, reg: int) -> DirFDGetter:
         def getter(debugger: Debugger) -> int:
-            return getattr(debugger, 'uarg%d' % reg)
+            return getattr(debugger, f'uarg{reg:d}')
 
         return getter
 
@@ -232,7 +232,7 @@ class IsolateTracer(dict):
 
     def _fs_jail_getter_from_open_flags_reg(self, reg: int) -> FSJailGetter:
         def getter(debugger: Debugger) -> FilesystemPolicy:
-            open_flags = getattr(debugger, 'uarg%d' % reg)
+            open_flags = getattr(debugger, f'uarg{reg:d}')
             for flag in open_write_flags:
                 # Strict equality is necessary here, since e.g. O_TMPFILE has multiple bits set,
                 # and O_DIRECTORY & O_TMPFILE > 0.
@@ -292,7 +292,7 @@ class IsolateTracer(dict):
                 # We already allowed this one way or another, don't check again.
                 return
 
-            dirfd = getattr(debugger, 'uarg%d' % dir_reg)
+            dirfd = getattr(debugger, f'uarg{dir_reg:d}')
             full_path = self.get_full_path_unnormalized(debugger, rel_file, dirfd=dirfd)
             self._access_check(debugger, full_path, self.read_fs_jail)
 
@@ -309,7 +309,7 @@ class IsolateTracer(dict):
         return check
 
     def get_rel_file(self, debugger: Debugger, *, reg: int) -> str:
-        ptr = getattr(debugger, 'uarg%d' % reg)
+        ptr = getattr(debugger, f'uarg{reg:d}')
         try:
             file = debugger.readstr(ptr)
         except MaxLengthExceeded as e:

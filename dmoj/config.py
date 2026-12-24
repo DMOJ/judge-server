@@ -132,7 +132,7 @@ class ConfigNode:
             yield cfg
 
     def __str__(self):
-        return '<ConfigNode(%s)>' % str(self.raw_config)
+        return f'<ConfigNode({self.raw_config!s})>'
 
     def __add__(self, other):
         if isinstance(other, (list, dict)):

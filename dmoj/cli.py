@@ -98,7 +98,7 @@ def cli_main():
     judge = LocalJudge()
 
     for warning in judgeenv.startup_warnings:
-        print_ansi('#ansi[Warning: %s](yellow)' % warning)
+        print_ansi(f'#ansi[Warning: {warning}](yellow)')
     del judgeenv.startup_warnings
     print()
 
@@ -117,11 +117,11 @@ def cli_main():
                 return cmd.execute(line[1:])
             except InvalidCommandException as e:
                 if e.message:
-                    print_ansi('#ansi[%s](red|bold)\n' % e.message)
+                    print_ansi(f'#ansi[{e.message}](red|bold)\n')
                 print()
                 return 1
         else:
-            print_ansi('#ansi[Unrecognized command %s](red|bold)' % line[0])
+            print_ansi(f'#ansi[Unrecognized command {line[0]}](red|bold)')
             print()
             return 127
 

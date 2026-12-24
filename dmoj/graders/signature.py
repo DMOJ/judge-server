@@ -19,7 +19,7 @@ class SignatureGrader(StandardGrader):
 
             submission_prefix = f'#include "{handler_data["header"]}"\n'
             if not handler_data.get('allow_main', False):
-                submission_prefix += '#define main main_%s\n' % uuid.uuid4().hex
+                submission_prefix += f'#define main main_{uuid.uuid4().hex}\n'
 
             aux_sources[self.problem.id + '_submission'] = utf8bytes(submission_prefix) + self.source
 
@@ -27,4 +27,4 @@ class SignatureGrader(StandardGrader):
             entry = entry_point
             return executor(self.problem.id, entry, aux_sources=aux_sources, defines=['-DSIGNATURE_GRADER'])
         else:
-            raise InternalError('no valid runtime for signature grading %s found' % self.language)
+            raise InternalError(f'no valid runtime for signature grading {self.language} found')
